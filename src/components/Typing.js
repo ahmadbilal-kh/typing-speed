@@ -80,23 +80,23 @@ const Typing = () => {
 
   return (
     <div>
-      <header class="masthead">
+      <header className="masthead">
         <h1>Test Your Typing Speed</h1>
       </header>
-      <main class="main">
-        <article class="intro">
+      <main className="main">
+        <article className="intro">
           <p>
             This is a typing test. Your goal is to duplicate the provided text,
             EXACTLY, in the field below. The timer starts when you start typing,
             and only stops when you match this text exactly. Good Luck!
           </p>
         </article>
-        <section class="test-area">
+        <section className="test-area">
           <div id="origin-text">
             <p>The quick brown fox jumps over the lazy dog.</p>
           </div>
 
-          <div class="test-wrapper">
+          <div className="test-wrapper">
             <textarea
               id="test-area"
               name="textarea"
@@ -105,9 +105,9 @@ const Typing = () => {
             ></textarea>
           </div>
 
-          <div class="meta">
+          <div className="meta">
             <section id="clock">
-              <div class="timer">00:00:00</div>
+              <div className="timer">00:00:00</div>
             </section>
 
             <button id="reset">Start over</button>
