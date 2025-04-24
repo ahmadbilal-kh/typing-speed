@@ -6,8 +6,9 @@ const Typing = () => {
   const resetButtonRef = useRef(null);
   const timerRef = useRef(null);
 
-  const originText = "The quick brown fox jumps over the lazy dog.";
-  
+  const originText = `Typing tests are a fun and effective way to improve your typing speed and accuracy. 
+Remember, accuracy is just as important as speed when it comes to mastering the art of typing. 
+Good luck, and enjoy the challenge!`;
 
   const [timer, setTimer] = useState([0, 0, 0, 0]);
   const [intervalId, setIntervalId] = useState(null);
@@ -79,8 +80,7 @@ const Typing = () => {
         <article className="intro">
           <p>
             This is a typing test. Your goal is to duplicate the provided text,
-            EXACTLY, in the field below. The timer starts when you start typing,
-            and only stops when you match this text exactly. Good Luck!
+            EXACTLY, in the field below. Good Luck!
           </p>
         </article>
         <section className="test-area">
