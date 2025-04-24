@@ -1,82 +1,74 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const Typing = () => {
-  const testWrapper = document.querySelector(".test-wrapper");
-  const testArea = document.querySelector("#test-area");
-  const originText = document.querySelector("#origin-text p").innerHTML;
-  const resetButton = document.querySelector("#reset");
-  const theTimer = document.querySelector(".timer");
+  const testWrapperRef = useRef(null);
+  const testAreaRef = useRef(null);
+  const resetButtonRef = useRef(null);
+  const timerRef = useRef(null);
 
-  var timer = [0, 0, 0, 0];
-  var interval;
-  var timerRunning = false;
+  const originText = "The quick brown fox jumps over the lazy dog.";
+  
 
-  // Add leading zero to numbers 9 or below (purely for aesthetics):
-  function leadingZero(time) {
-    if (time <= 9) {
-      time = "0" + time;
+  const [timer, setTimer] = useState([0, 0, 0, 0]);
+  const [intervalId, setIntervalId] = useState(null);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  // Add leading zero
+  const leadingZero = (time) => (time <= 9 ? "0" + time : time);
+
+  const runTimer = () => {
+    setTimer((prev) => {
+      const updated = [...prev];
+      updated[3]++;
+      updated[0] = Math.floor(updated[3] / 100 / 60);
+      updated[1] = Math.floor(updated[3] / 100 - updated[0] * 60);
+      updated[2] = Math.floor(
+        updated[3] - updated[1] * 100 - updated[0] * 6000
+      );
+      return updated;
+    });
+  };
+
+  useEffect(() => {
+    if (timerRef.current) {
+      timerRef.current.innerHTML = `${leadingZero(timer[0])}:${leadingZero(
+        timer[1]
+      )}:${leadingZero(timer[2])}`;
     }
-    return time;
-  }
+  }, [timer]);
 
-  // Run a standard minute/second/hundredths timer:
-  function runTimer() {
-    let currentTime =
-      leadingZero(timer[0]) +
-      ":" +
-      leadingZero(timer[1]) +
-      ":" +
-      leadingZero(timer[2]);
-    theTimer.innerHTML = currentTime;
-    timer[3]++;
+  const start = () => {
+    if (testAreaRef.current.value.length === 0 && !timerRunning) {
+      setTimerRunning(true);
+      const id = setInterval(runTimer, 10);
+      setIntervalId(id);
+    }
+  };
 
-    timer[0] = Math.floor(timer[3] / 100 / 60);
-    timer[1] = Math.floor(timer[3] / 100 - timer[0] * 60);
-    timer[2] = Math.floor(timer[3] - timer[1] * 100 - timer[0] * 6000);
-  }
+  const spellCheck = () => {
+    const textEntered = testAreaRef.current.value;
+    const originTextMatch = originText.substring(0, textEntered.length);
 
-  // Match the text entered with the provided text on the page:
-  function spellCheck() {
-    let textEntered = testArea.value;
-    let originTextMatch = originText.substring(0, textEntered.length);
-
-    if (textEntered == originText) {
-      clearInterval(interval);
-      testWrapper.style.borderColor = "#429890";
+    if (textEntered === originText) {
+      clearInterval(intervalId);
+      testWrapperRef.current.style.borderColor = "#429890";
+    } else if (textEntered === originTextMatch) {
+      testWrapperRef.current.style.borderColor = "#65CCf3";
     } else {
-      if (textEntered == originTextMatch) {
-        testWrapper.style.borderColor = "#65CCf3";
-      } else {
-        testWrapper.style.borderColor = "#E95D0F";
-      }
+      testWrapperRef.current.style.borderColor = "#E95D0F";
     }
-  }
+  };
 
-  // Start the timer:
-  function start() {
-    let textEnterdLength = testArea.value.length;
-    if (textEnterdLength === 0 && !timerRunning) {
-      timerRunning = true;
-      interval = setInterval(runTimer, 10);
-    }
-    console.log(textEnterdLength);
-  }
+  const reset = () => {
+    clearInterval(intervalId);
+    setIntervalId(null);
+    setTimer([0, 0, 0, 0]);
+    setTimerRunning(false);
 
-  // Reset everything:
-  function reset() {
-    clearInterval(interval);
-    interval = null;
-    timer = [0, 0, 0, 0];
-    timerRunning = false;
-
-    testArea.value = "";
-    theTimer.innerHTML = "00:00:00";
-    testWrapper.style.borderColor = "grey";
-  }
-  // Event listeners for keyboard input and the reset
-  testArea.addEventListener("keypress", start, false);
-  testArea.addEventListener("keyup", spellCheck, false);
-  resetButton.addEventListener("click", reset, false);
+    testAreaRef.current.value = "";
+    timerRef.current.innerHTML = "00:00:00";
+    testWrapperRef.current.style.borderColor = "grey";
+  };
 
   return (
     <div>
@@ -93,24 +85,30 @@ const Typing = () => {
         </article>
         <section className="test-area">
           <div id="origin-text">
-            <p>The quick brown fox jumps over the lazy dog.</p>
+            <p>{originText}</p>
           </div>
 
-          <div className="test-wrapper">
+          <div className="test-wrapper" ref={testWrapperRef}>
             <textarea
               id="test-area"
-              name="textarea"
+              ref={testAreaRef}
               rows="6"
               placeholder="The clock starts when you start typing."
+              onKeyPress={start}
+              onKeyUp={spellCheck}
             ></textarea>
           </div>
 
           <div className="meta">
             <section id="clock">
-              <div className="timer">00:00:00</div>
+              <div className="timer" ref={timerRef}>
+                00:00:00
+              </div>
             </section>
 
-            <button id="reset">Start over</button>
+            <button id="reset" onClick={reset} ref={resetButtonRef}>
+              Start over
+            </button>
           </div>
         </section>
       </main>
